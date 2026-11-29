@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>EntebbePlug Admin | Approve Payments & Boosts</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f8; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+        th, td { padding: 12px; border-bottom: 1px solid #ddd; text-align: left; font-size: 14px; }
+        th { background: #0f5132; color: white; }
+        .btn { padding: 6px 10px; border-radius: 5px; text-decoration: none; color: white; font-weight: bold; font-size: 12px; display: inline-block; margin-bottom: 3px; }
+        .btn-approve { background: #0f5132; }
+        .btn-boost { background: #d97706; }
+        .btn-verify { background: #1d4ed8; }
+    </style>
+</head>
+<body>
+    <h2>EntebbePlug Admin Dashboard — Payments, Boosts &amp; Verified Merchants</h2>
+    <p><a href="/">← Back to Live Homepage</a></p>
+    <table>
+        <tr>
+            <th>ID</th><th>Title</th><th>Seller &amp; Phone</th><th>Item Price</th><th>Fee Due</th><th>Status</th><th>Actions</th>
+        </tr>
+        {% for item in listings %}
+        <tr>
+            <td>#{{ item.listing_id }}</td>
+            <td>{{ item.title }}</td>
+            <td>{{ item.seller_name }} ({{ item.phone_number }}) {% if item.is_verified %}✅{% endif %}</td>
+            <td>UGX {{ "{:,}".format(item.price_ugx) }}</td>
+            <td><strong>UGX {{ "{:,}".format(item.fees.listing_fee) }}</strong></td>
+            <td>{{ item.status }} {% if item.is_boosted %}★ BOOSTED{% endif %}</td>
+            <td>
+                {% if item.status == 'HIDDEN' %}
+                <a class="btn btn-approve" href="/admin/approve/{{ item.listing_id }}">✅ Approve Post</a>
+                {% endif %}
+                {% if not item.is_boosted %}
+                <a class="btn btn-boost" href="/admin/boost/{{ item.listing_id }}">⚡ Boost</a>
+                {% endif %}
+                {% if not item.is_verified %}
+                <a class="btn btn-verify" href="/admin/verify/{{ item.seller_id }}">🏪 Verify Bulk Merchant</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
